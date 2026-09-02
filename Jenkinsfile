@@ -2,14 +2,12 @@ pipeline {
     agent any
 
     environment {
-        AWS_REGION = 'us-east-1'
-        ECR_REGISTRY = '613538399934.dkr.ecr.us-east-1.amazonaws.com'
-        ECR_REPOSITORY = 'myapp'
+        DOCKERHUB_REPOSITORY = 'zeinabmohamed/myapp'
 
         // Jenkins Build Number = image tag
         IMAGE_TAG = "${BUILD_NUMBER}"
 
-        IMAGE_NAME = "${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+        IMAGE_NAME = "${DOCKERHUB_REPOSITORY}:${IMAGE_TAG}"
     }
 
     stages {
@@ -21,32 +19,33 @@ pipeline {
             }
         }
 
-
-      stage('Docker Build') {
+        stage('Docker Build') {
             steps {
                 sh '''
                     docker build -t ${IMAGE_NAME} .
                 '''
             }
         }
-stage('Login to ECR') {
-    steps {
-        withCredentials([
-            [$class: 'AmazonWebServicesCredentialsBinding',
-             credentialsId: 'aws-jenkinsuser']
-        ]) {
-            sh '''
-                aws ecr get-login-password \
-                --region us-east-1 | \
-                docker login \
-                --username AWS \
-                --password-stdin 613538399934.dkr.ecr.us-east-1.amazonaws.com
-            '''
-        }
-    }
-}
 
-        stage('Push to ECR') {
+        stage('Login to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login \
+                        -u "$DOCKER_USERNAME" \
+                        --password-stdin
+                    '''
+                }
+            }
+        }
+
+        stage('Push to Docker Hub') {
             steps {
                 sh '''
                     docker push ${IMAGE_NAME}
@@ -57,7 +56,7 @@ stage('Login to ECR') {
 
     post {
         success {
-            echo "SUCCESS: ${IMAGE_NAME} pushed to ECR"
+            echo "SUCCESS: ${IMAGE_NAME} pushed to Docker Hub"
         }
 
         failure {
