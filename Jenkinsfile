@@ -17,7 +17,7 @@ pipeline {
                 deleteDir()
 
                 git branch: 'main',
-                    credentialsId: 'github_credential',
+                    credentialsId: 'github',
                     url: 'https://github.com/zeinabmohamed37/zeinabmohamed.git'
             }
         }
@@ -34,7 +34,7 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'dockerhub',
+                        credentialsId: 'dockerhubid',
                         usernameVariable: 'DOCKER_USERNAME',
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
