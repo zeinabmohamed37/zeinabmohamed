@@ -17,7 +17,7 @@ pipeline {
                 deleteDir()
 
                 git branch: 'main',
-                    credentialsId: 'github',
+ i                   credentialsId: 'github',
                     url: 'https://github.com/zeinabmohamed37/zeinabmohamed.git'
             }
         }
