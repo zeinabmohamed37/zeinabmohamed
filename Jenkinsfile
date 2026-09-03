@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_REPOSITORY = 'zeinabmohamed/myapp'
+        DOCKERHUB_REPOSITORY = 'zeinabelgharbawy/myapp'
 
         // Jenkins Build Number = image tag
         IMAGE_TAG = "${BUILD_NUMBER}"
@@ -14,7 +14,10 @@ pipeline {
 
         stage('Checkout') {
             steps {
+                deleteDir()
+
                 git branch: 'main',
+                    credentialsId: 'github_credential',
                     url: 'https://github.com/zeinabmohamed37/zeinabmohamed.git'
             }
         }
@@ -31,7 +34,7 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'dockerhubid',
+                        credentialsId: 'dockerhub',
                         usernameVariable: 'DOCKER_USERNAME',
                         passwordVariable: 'DOCKER_PASSWORD'
                     )
